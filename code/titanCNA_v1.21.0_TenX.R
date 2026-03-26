@@ -66,14 +66,24 @@ sessionInfo()
 options(bitmapType='cairo', scipen=0)
 
 libdir <- opt$libdir
-if (!is.null(libdir) && libdir != "None"){
-	source(paste0(libdir, "/R/plotting.R"))
-	source(paste0(libdir, "/R/utils.R"))
-	source(paste0(libdir, "/R/hmmClonal.R"))
-	source(paste0(libdir, "/R/paramEstimation.R"))
-	source(paste0(libdir, "/R/correction.R"))
-	source(paste0(libdir, "/R/haplotype.R"))
-}
+
+titan_link <- '~/R/R_titan/'
+source(paste0(titan_link, "plotting.R"))
+source(paste0(titan_link, "utils.R"))
+source(paste0(titan_link, "hmmClonal.R"))
+source(paste0(titan_link, "paramEstimation.R"))
+source(paste0(titan_link, "correction.R"))
+source(paste0(titan_link, "haplotype2.R")) #with minNormQual changed to 30
+
+ # if (!is.null(libdir) && libdir != "None"){
+ # 	source(paste0(libdir, "/R/plotting.R"))
+ # 	source(paste0(libdir, "/R/utils.R"))
+ # 	source(paste0(libdir, "/R/hmmClonal.R"))
+ # 	source(paste0(libdir, "/R/paramEstimation.R"))
+ # 	source(paste0(libdir, "/R/correction.R"))
+ # 	source(paste0(libdir, "/R/haplotype.R"))
+ # }
+
 
 id <- opt$id
 hetfile <- opt$hetFile

@@ -68,6 +68,12 @@ library(TitanCNA)
 library(foreach)
 library(doMC)
 
+## for calling the functions loadBXcountsFromBEDDir and wigToGRanges
+titan_link <- '~/R/R_titan/'
+source(paste0(titan_link, "haplotype2.R"))
+source(paste0(titan_link, "correction.R"))
+
+
 registerDoMC()
 options(cores = cores)
 message("getMoleculeCoverage: Using ", getDoParWorkers(), " cores.")
