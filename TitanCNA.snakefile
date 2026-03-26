@@ -122,17 +122,18 @@ rule copyOptSolution:
 	input:
 		"results/titan/optimalClusterSolution.txt"
 	output:
-		"results/titan/optimalClusterSolution/"
+		directory("results/titan/optimalClusterSolution/")
 	params:
 	log:
 		"logs/titan/optSolution/copyOptSolution.log"
 	shell:
 		"""
 		curDir=`pwd`
+		mkdir -p {output}
 		for i in `cut -f11 {input} | grep -v "path"`;
 		do
 			echo -e "Creating sym links for $curDir/${{i}} to {output}"
-			ln -s ${{curDir}}/${{i}}* {output}
+			ln -s -t {output} ${{curDir}}/${{i}}* 
 		done		
 		"""
 	
