@@ -1,0 +1,5 @@
+Code source:
+https://github.com/gavinha/TitanCNA/tree/master/R (bcbce2c348717e90459b7b10cd1f3df60ceaf6ea)
+
+
+The folder is then copied to '~/R/R_titan/' so it works in the runs
