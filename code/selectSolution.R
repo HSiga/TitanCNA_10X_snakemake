@@ -139,5 +139,6 @@ for (i in 1:numPatients){
 }
 write.table(optSolutionAll, file = outFile, col.names = T, row.names = F, quote = F, sep = "\t")
 
-
+cat("\n===== SESSION INFO for selectSolution.R =====\n")
+print(sessionInfo())
 

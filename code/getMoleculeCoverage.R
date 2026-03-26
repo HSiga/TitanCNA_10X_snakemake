@@ -427,3 +427,6 @@ plotSolutions(hmmResults.cor, tumour_copy, chrs, outDir, counts, numSamples=numS
               plotFileType=plotFileType, plotYLim=plotYLim, plotSegs = FALSE,
               estimateScPrevalence=estimateScPrevalence, maxCN=maxCN)
 
+
+cat("\n===== SESSION INFO for getMoleculeCoverage.R =====\n")
+print(sessionInfo())

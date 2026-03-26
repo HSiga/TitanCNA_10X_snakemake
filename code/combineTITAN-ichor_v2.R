@@ -228,3 +228,5 @@ save.image(outImageFile)
 
 
 
+cat("\n===== SESSION INFO for combineTITAN-ichor_v2.R =====\n")
+print(sessionInfo())

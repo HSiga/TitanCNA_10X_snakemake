@@ -85,3 +85,6 @@ indexTabix(bgzipFile, format = "vcf")
 #	saveRDS(hap$geno, file = outFile)
 								
 #}
+
+cat("\n===== SESSION INFO for getPhasedHETSitesFromLLRVCF.R =====\n")
+print(sessionInfo())

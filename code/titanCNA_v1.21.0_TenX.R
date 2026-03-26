@@ -372,3 +372,6 @@ if (as.numeric(numClusters) <= 2){
 	dev.off()
 }
 
+
+cat("\n===== SESSION INFO for titanCNA_v1.21.0_TenX.R =====\n")
+print(sessionInfo())
