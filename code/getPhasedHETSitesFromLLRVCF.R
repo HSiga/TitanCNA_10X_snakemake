@@ -56,7 +56,7 @@ if (is.null(snpFile) || snpFile == "None"){
 ## set genome style for chromosome names
 seqlevelsStyle(chrs) <- genomeStyle
 
-filterFlags <- c("PASS", "10X_RESCUED_MOLECULE_HIGH_DIVERSITY")
+filterFlags <- c("PASS")  #"PASS", "10X_RESCUED_MOLECULE_HIGH_DIVERSITY")
 #minQUAL <- 100
 keepGenotypes <- c("1|0", "0|1", "0/1")
 
