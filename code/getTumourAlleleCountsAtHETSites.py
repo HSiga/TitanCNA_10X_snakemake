@@ -21,9 +21,12 @@ for line in open(norm_hetpsns):
         if chrom == chromToUse or chromToUse == 0:
             position = int(line.strip().split()[1])
             ref_base = line.strip().split()[3]
-            nref_base = line.strip().split()[4]
-            qual = line.strip().split()[5]
-            depth = line.split()[7].split(';')[0].replace('DP=', '')
+            nref_base = line.strip().split()[4] #line.strip().split()[9].split(':')[1].split(',')[0] ###
+            qual = line.strip().split()[5] ###  
+            depth = line.strip().split()[9].split(':')[2] ###
+           # nref_base = line.strip().split()[4]
+           # qual = line.strip().split()[5]
+           # depth = line.split()[7].split(';')[0].replace('DP=', '')
             genoKey = line.split()[8].split(':')
             geno = line.split()[9].split(':')
             position_data = position, depth, ref_base, nref_base, qual, genoKey, geno
@@ -71,7 +74,7 @@ for chrom in positions:
                 try:
                     ps_ind = genoKey.index("PS")
                 except ValueError:
-                    sys.stdout.write('%s is not in a phase set.' % result)
+                    sys.stderr.write('%s is not in a phase set.' % result)
                 if ps_ind is None:
                     ps_val = "NA"
                 else:
