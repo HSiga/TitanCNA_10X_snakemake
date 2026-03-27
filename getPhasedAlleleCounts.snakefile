@@ -42,11 +42,12 @@ rule getAlleleCountsByChr:
 		countScript=config["phaseCounts_counts_script"],
 		mapQ=config["het_minMapQuality"],
 		baseQ=config["het_minBaseQuality"],
-		vcfQ=config["het_minVCFQuality"]
+		vcfQ=config["het_minVCFQuality"],
+		refgenomefa=config["refgenomefa"]
 	log:
 		"logs/phasedCounts/tumCounts/{tumor}/{tumor}.tumCounts.{chr}.log"
 	shell:
-		"python {params.countScript} {wildcards.chr} {input.hetSites} {input.tumBam} {params.baseQ} {params.mapQ} {params.vcfQ} > {output} 2> {log}"
+		"which python && python {params.countScript} {wildcards.chr} {input.hetSites} {input.tumBam} {params.baseQ} {params.mapQ} {params.vcfQ} {params.refgenomefa} > {output} 2> {log}"
 
 rule catAlleleCountFiles:
 	input:

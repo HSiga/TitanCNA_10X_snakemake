@@ -11,6 +11,7 @@ bam_file = sys.argv[3]
 base_quality = int(sys.argv[4])
 map_quality = int(sys.argv[5])
 vcf_quality = int(sys.argv[6])
+refgenomefa = sys.argv[7]
 positions = {}
 
 #  add (position,depth) from the normal hetpositions input file to a dictionary of lists
@@ -34,7 +35,7 @@ for line in open(norm_hetpsns):
                 positions[chrom] = []
             positions[chrom].append(position_data)
 
-sample = pysam.AlignmentFile(bam_file)
+sample = pysam.AlignmentFile(bam_file, "rc", reference_filename=refgenomefa) ###
 #reference = pysam.FastaFile(ref_file)
 ## print header ##
 print ("Chr\tPosition\tRef\tRefCount\tNref\tNrefCount\tNormQuality\tNormGenotype\tNormPhaseSet")

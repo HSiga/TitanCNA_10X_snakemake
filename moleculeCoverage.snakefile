@@ -41,11 +41,12 @@ rule bxTile:
 		bxTools=config["bxTools"],
 		samTools=config["samTools"],
 		mapQual=config["bx_mapQual"],
-		bedFile=config["bx_bedFileRoot"]
+		bedFile=config["bx_bedFileRoot"],
+		refgenomefa=config["refgenomefa"]
 	log:
 		"logs/bxTile/{samples}/{samples}.bxTile.{chr}.log"
 	shell:
-		"{params.samTools} view -h -F 0x4 -q {params.mapQual} {input} {wildcards.chr} | {params.bxTools} tile - -b {params.bedFile}.{wildcards.chr}.bed > {output} 2> {log}"
+		"{params.samTools} view -T {params.refgenomefa} -h -F 0x4 -q {params.mapQual} {input} {wildcards.chr} | {params.bxTools} tile - -b {params.bedFile}.{wildcards.chr}.bed > {output} 2> {log}"
 
 
 rule moleculeCoverage:

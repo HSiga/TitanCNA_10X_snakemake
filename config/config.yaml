@@ -18,7 +18,7 @@ genomeStyle:  UCSC
 snpVCF:  /path/to/hapmap_3.3.hg38.vcf.gz ## optional
 cytobandFile:  data/cytoBand_hg38.txt # only need if hg38
 centromere:  data/GRCh38.GCA_000001405.2_centromere_acen.txt
-sex:  male   # use None if both females and males are in sample set
+refgenomefa: /path/to/hg38.fa ## for cram files.
 
 ## LongRanger params ##
 bamFileName:  phased_possorted_bam.bam
