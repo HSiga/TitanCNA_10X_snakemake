@@ -52,7 +52,7 @@ option_list <- list(
 	make_option(c("--plotYLim"), type="character", default="c(-2,2)", help = "ylim to use for chromosome plots. Default: [%default]"),
   make_option(c("--outDir"), type="character", default="./", help = "Output Directory. Default: [%default]"),
   make_option(c("--libdirTitanCNA"), type = "character", default=NULL, help = "TitanCNA library path. Usually exclude this argument unless custom modifications have been made to the TitanCNA R package code and the user would like to source those R files. Default: [%default]"),
-  make_option(c("--libdirIchorCNA"), type = "character", default=NULL, help = "ichorCNA library path. Usually exclude this argument unless custom modifications have been made to the ichorCNA R package code and the user would like to source those R files. Default: [%default]")
+  make_option(c("--libdirIchorCNA"), type = "character", default=NULL, help = "ichorCNA library path. Usually exclude this argument unless custom modifications have been made to the ichorCNA R package code and the user would like to source those R files. Default: [%default]"),
   make_option(c("--cores"), type="numeric", default = 1, help = "Number of cores to use for EM. Default: [%default]")
 )
 parseobj <- OptionParser(option_list=option_list)
@@ -67,6 +67,8 @@ library(HMMcopy)
 library(TitanCNA)
 library(foreach)
 library(doMC)
+library(ichorCNA)
+
 
 ## for calling the functions loadBXcountsFromBEDDir and wigToGRanges
 titan_link <- '~/R/R_titan/'
@@ -75,6 +77,7 @@ source(paste0(titan_link, "correction.R"))
 
 
 registerDoMC()
+cores <- opt$cores
 options(cores = cores)
 message("getMoleculeCoverage: Using ", getDoParWorkers(), " cores.")
 
@@ -149,7 +152,7 @@ if (!is.null(libdirIchorCNA) && libdirIchorCNA != "None"){
 }
 
 ## load seqinfo 
-seqinfo <- getSeqInfo(genomeBuild, genomeStyle, chrs = chrs)
+seqinfo <- getSeqInfo(genomeBuild, genomeStyle) #, chrs = chrs)
 
 ## FILTER BY EXONS IF PROVIDED ##
 ## add gc and map to RangedData object ##
@@ -182,14 +185,14 @@ map <- wigToGRanges(mapWig)
 if (is.null(map)){
   message("No mappability wig file input, excluding from correction")
 }
-repTime <- wigToGRanges(repTimeWig)
-if (is.null(repTime)){
-  message("No replication timing wig file input, excluding from correction")
-}else{
-  if (mean(repTime$value, na.rm = TRUE) > 1){
-    repTime$value <- repTime$value / 100 ## want values in [0,1] - for LNCaP_repTime_10kb_hg38.txt
-  }
-}
+# repTime <- wigToGRanges(repTimeWig)
+# if (is.null(repTime)){
+#   message("No replication timing wig file input, excluding from correction")
+# }else{
+#   if (mean(repTime$value, na.rm = TRUE) > 1){
+#     repTime$value <- repTime$value / 100 ## want values in [0,1] - for LNCaP_repTime_10kb_hg38.txt
+#   }
+# }
 
 ## LOAD IN WIG FILES ##
 numSamples <- 1
@@ -206,7 +209,7 @@ for (i in 1:numSamples) {
   ## LOAD GC/MAP WIG FILES ###
   message("Correcting Tumour")
   counts[[id]] <- loadReadCountsFromWig(tumour_doc, chrs = chrs, genomeStyle = genomeStyle,
-  									   gc = gc, map = map, repTime = repTime,
+  									   gc = gc, map = map, #repTime = repTime,
                                        centromere = centromere, flankLength = flankLength, 
                                        targetedSequences = targetedSequences, 
                                        chrNormalize = chrNormalize, mapScoreThres = 0.9)
@@ -217,7 +220,7 @@ for (i in 1:numSamples) {
 		normal_doc <- loadBXcountsFromBEDDir(normal_file, chrs = chrsAll, minReads = minReadsPerBX)
 		normal_doc$BX.medianNorm <- log2(normal_doc$BXcounts / median(normal_doc$BXcounts, na.rm=T))
 		message("Correcting Normal")
-		counts.normal <- loadReadCountsFromWig(normal_doc, chrs=chrs, gc=gc, map=map, repTime = repTime, 
+		counts.normal <- loadReadCountsFromWig(normal_doc, chrs=chrs, gc=gc, map=map, #repTime = repTime, 
         genomeStyle = genomeStyle, centromere=centromere, flankLength = flankLength, 
         targetedSequences=targetedSequences, chrNormalize = chrNormalize, mapScoreThres = 0.9)
 		normal_copy <- counts.normal$counts #as(counts$counts, "GRanges")
@@ -294,7 +297,7 @@ for (n in normal){
     }
     logR <- as.data.frame(lapply(tumour_copy, function(x) { x$copy })) # NEED TO EXCLUDE CHR X #
     param <- getDefaultParameters(logR[valid & chrInd, , drop=F], maxCN = maxCN, includeHOMD = includeHOMD, 
-                ct.sc=scStates, ploidy = floor(p), e=txnE, e.same = 50, strength=txnStrength, likModel = likModel)
+                ct.sc=scStates, ploidy = floor(p), e=txnE, e.sameState = 50, strength=txnStrength) #, likModel = likModel)
     param$phi_0 <- rep(p, numSamples)
     param$n_0 <- rep(n, numSamples)
     
@@ -423,9 +426,16 @@ outFile <- paste0(outDir, "/", patientID, ".params.txt")
 outputParametersToFile(hmmResults.cor, file = outFile)
 
 ## plot solutions for all samples 
-plotSolutions(hmmResults.cor, tumour_copy, chrs, outDir, counts, numSamples=numSamples,
-              plotFileType=plotFileType, plotYLim=plotYLim, plotSegs = FALSE,
-              estimateScPrevalence=estimateScPrevalence, maxCN=maxCN)
+plotSolutions( hmmResults.cor = hmmResults.cor,
+	       tumour_copy = tumour_copy,
+	       chrs = chrs,
+	       outDir = outDir,
+	       #counts = counts,
+	       numSamples=numSamples,
+         plotFileType=plotFileType,
+	       plotYLim=plotYLim,
+	       plotSegs = FALSE,
+         estimateScPrevalence=estimateScPrevalence, maxCN=maxCN)
 
 
 cat("\n===== SESSION INFO for getMoleculeCoverage.R =====\n")
